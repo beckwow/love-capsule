@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>愛的時光膠囊 × Coca-Cola</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--red:#F40009;--pk:#E75480;--pk2:#F9A8C9;--pk3:#FDF0F5;--pk4:#FFE4EC;
+  --cream:#FFF8FA;--white:#fff;--dark:#2D1017;--mid:#7A3A4A;--light:#B07080;--gold:#C9956A}
+body{font-family:'Noto Serif TC',serif;background:var(--cream);color:var(--dark);min-height:100vh;overflow-x:hidden}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(249,168,201,0.2);position:sticky;top:0;z-index:50}
+.logo{font-family:'Playfair Display',serif;font-size:19px;color:var(--red);font-weight:700}
+.logo-sep{display:inline-block;width:1px;height:18px;background:rgba(244,0,9,0.2);margin:0 9px;vertical-align:middle}
+.logo-sub{font-size:11px;color:var(--light);letter-spacing:2px;vertical-align:middle}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(249,168,201,0.35);transition:all .3s}
+.dot.on{background:var(--pk);width:20px;border-radius:4px}
+.pg{display:none;min-height:calc(100vh - 53px);flex-direction:column}
+.pg.on{display:flex}
+.btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--pk),var(--red));color:#fff;
+  border:none;border-radius:12px;font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;
+  cursor:pointer;margin-top:16px;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px);opacity:.92}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-sec{background:none;border:1.5px solid var(--pk2);color:var(--pk);margin-top:10px;padding:13px;font-size:13px}
+.btn-sec:hover{background:var(--pk4);transform:none}
+.lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--light);margin-bottom:10px}
+.ferr{margin-top:9px;font-size:13px;color:var(--red);text-align:center;display:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--dark);color:#fff;padding:12px 24px;border-radius:50px;font-size:13px;
+  transition:transform .3s;z-index:9999;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.loader{position:fixed;inset:0;background:rgba(255,240,245,0.93);backdrop-filter:blur(8px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:200}
+.loader.on{display:flex}
+.loader-ico{font-size:48px;animation:hb .7s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.loader-txt{margin-top:16px;font-size:14px;color:var(--mid);font-weight:300;letter-spacing:1px}
+
+/* Page 1 */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center}
+.hero-ico{width:84px;height:84px;border-radius:50%;background:var(--pk4);border:1px solid rgba(249,168,201,0.5);
+  display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 24px;
+  animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--pk);margin-bottom:10px}
+.h1{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,44px);line-height:1.2;margin-bottom:10px}
+.h1 em{font-style:italic;color:var(--pk)}
+.hsub{font-size:14px;color:var(--mid);line-height:1.9;max-width:360px;font-weight:300}
+.card{background:var(--white);border-radius:20px;padding:28px 24px;border:1px solid rgba(249,168,201,0.25);
+  width:100%;max-width:440px;margin:0 auto}
+.code-inp{width:100%;padding:15px;border:1.5px solid rgba(249,168,201,0.5);border-radius:12px;
+  font-family:'Noto Serif TC',serif;font-size:22px;letter-spacing:6px;text-align:center;
+  color:var(--dark);background:var(--pk3);outline:none;transition:border-color .2s}
+.code-inp:focus{border-color:var(--pk)}
+.code-inp::placeholder{color:var(--pk2);font-size:17px}
+.hint{margin-top:9px;font-size:12px;color:var(--light);text-align:center;line-height:1.7}
+
+/* Page 2 */
+.up-wrap{max-width:540px;margin:0 auto;padding:28px 18px 60px;width:100%}
+.up-hdr{text-align:center;margin-bottom:24px}
+.up-hdr h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:5px}
+.up-hdr p{font-size:13px;color:var(--light);font-weight:300}
+.sec{margin-bottom:20px}
+.sec-ttl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mid);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:600}
+.sec-n{width:19px;height:19px;border-radius:50%;background:var(--pk);color:#fff;
+  font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.up-trig{border:2px dashed rgba(249,168,201,0.6);border-radius:14px;padding:28px 16px;
+  text-align:center;background:var(--pk3);cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.up-trig:hover{border-color:var(--pk);background:var(--pk4)}
+.up-trig.hidden{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
+.thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;
+  box-shadow:0 2px 10px rgba(231,84,128,0.18)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-edit{position:absolute;inset:0;background:rgba(231,84,128,0);display:flex;
+  align-items:center;justify-content:center;transition:background .2s;font-size:20px;opacity:0}
+.thumb:hover .thumb-edit{background:rgba(231,84,128,0.45);opacity:1}
+.thumb-edited{position:absolute;top:4px;right:4px;background:var(--pk);color:#fff;
+  font-size:9px;padding:2px 6px;border-radius:10px;font-family:sans-serif}
+textarea.msg-inp{width:100%;padding:14px;border:1.5px solid rgba(249,168,201,0.4);
+  border-radius:12px;font-family:'Noto Serif TC',serif;font-size:14px;color:var(--dark);
+  background:var(--pk3);resize:none;height:100px;line-height:1.8;outline:none;transition:border-color .2s}
+textarea.msg-inp:focus{border-color:var(--pk)}
+textarea.msg-inp::placeholder{color:var(--pk2);font-weight:300}
+.cc{text-align:right;font-size:11px;color:var(--light);margin-top:4px}
+.up-err{font-size:13px;color:var(--red);margin-bottom:12px;display:none}
+.progress-bar{height:4px;background:var(--pk4);border-radius:2px;margin-bottom:12px;overflow:hidden;display:none}
+.progress-bar.on{display:block}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--pk),var(--red));border-radius:2px;
+  width:0%;transition:width .3s}
+
+/* Editor */
+.editor-overlay{position:fixed;inset:0;background:rgba(15,4,8,0.97);z-index:100;
+  display:none;flex-direction:column}
+.editor-overlay.on{display:flex}
+.ed-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0}
+.ed-title{font-size:15px;font-weight:500;color:#fff}
+.ed-close{background:none;border:none;color:rgba(255,255,255,0.5);font-size:22px;cursor:pointer;padding:4px 8px}
+.ed-canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;position:relative}
+#edCanvas{border-radius:8px;max-width:100%;max-height:100%;display:block;touch-action:none}
+.ed-toolbar{display:flex;align-items:center;gap:0;border-top:1px solid rgba(255,255,255,0.08);
+  flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.ed-toolbar::-webkit-scrollbar{display:none}
+.tb-tab{padding:14px 18px;font-size:12px;color:rgba(255,255,255,0.45);cursor:pointer;
+  white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:1px;
+  font-family:'Noto Serif TC',serif;border-top:none;border-left:none;border-right:none;
+  background:none;flex-shrink:0}
+.tb-tab.on{color:#fff;border-bottom-color:var(--pk)}
+.ed-panel{padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,0.06);
+  min-height:120px;max-height:200px;overflow-y:auto;scrollbar-width:thin;
+  scrollbar-color:rgba(249,168,201,0.3) transparent;flex-shrink:0}
+.frames-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.frame-btn{aspect-ratio:1;border-radius:10px;border:2px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.04);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:26px;transition:all .2s;flex-direction:column;gap:2px}
+.frame-btn:hover{border-color:var(--pk2)}
+.frame-btn.on{border-color:var(--pk);background:rgba(231,84,128,0.15)}
+.frame-btn span{font-size:9px;color:rgba(255,255,255,0.45)}
+.frame-btn.on span{color:var(--pk2)}
+.crop-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.crop-hint{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7}
+.crop-btn{padding:9px 16px;border-radius:9px;border:1.5px solid rgba(249,168,201,0.4);
+  background:none;color:rgba(255,255,255,0.7);font-family:'Noto Serif TC',serif;
+  font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.crop-btn.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.stk-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.stk-tab{padding:6px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);
+  background:none;color:rgba(255,255,255,0.5);font-size:11px;cursor:pointer;
+  font-family:'Noto Serif TC',serif;transition:all .2s}
+.stk-tab.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.stk-grid{display:flex;flex-wrap:wrap;gap:6px}
+.stk-item{width:44px;height:44px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;
+  font-size:26px;cursor:pointer;transition:all .2s}
+.stk-item:hover{border-color:var(--pk2);transform:scale(1.1)}
+.stk-upload-btn{width:44px;height:44px;border-radius:8px;border:1.5px dashed rgba(255,255,255,0.25);
+  background:none;display:flex;align-items:center;justify-content:center;font-size:20px;
+  cursor:pointer;color:rgba(255,255,255,0.4);transition:all .2s}
+.stk-controls{display:flex;gap:6px;margin-top:10px}
+.stk-ctrl-btn{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);
+  background:none;color:rgba(255,255,255,0.6);font-size:11px;cursor:pointer;
+  font-family:'Noto Serif TC',serif;transition:all .2s}
+.stk-ctrl-btn.del{border-color:rgba(244,0,9,0.35);color:#ff8080}
+.ed-actions{display:flex;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,0.06);flex-shrink:0}
+.ed-act-btn{flex:1;padding:13px;border-radius:11px;border:none;font-family:'Noto Serif TC',serif;
+  font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.ed-act-cancel{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7)}
+.ed-act-save{background:linear-gradient(135deg,var(--pk),var(--red));color:#fff}
+
+/* Page 3 */
+.view-wrap{max-width:500px;margin:0 auto;padding:28px 18px 56px;width:100%}
+.v-date{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--light);text-align:center;margin-bottom:9px}
+.v-title{font-family:'Playfair Display',serif;font-size:26px;text-align:center;margin-bottom:20px;line-height:1.3}
+.v-title em{color:var(--pk);font-style:italic}
+.carousel{border-radius:16px;overflow:hidden;aspect-ratio:4/3;margin-bottom:10px;
+  box-shadow:0 8px 36px rgba(231,84,128,0.2);position:relative;background:var(--pk4)}
+.carousel img{width:100%;height:100%;object-fit:cover;display:none}
+.carousel img.on{display:block}
+.carousel-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:60px}
+.cdots{display:flex;justify-content:center;gap:5px;margin-bottom:14px}
+.cdot{width:6px;height:6px;border-radius:50%;background:rgba(249,168,201,0.45);cursor:pointer;transition:all .2s}
+.cdot.on{background:var(--pk);width:16px;border-radius:3px}
+.vid-wrap{border-radius:14px;overflow:hidden;margin-bottom:14px}
+.vid-wrap video{width:100%;display:block}
+.msg-card{background:var(--white);border-radius:16px;padding:22px 26px;
+  border:1px solid rgba(249,168,201,0.22);margin-bottom:20px;position:relative}
+.msg-card::before{content:'\201C';position:absolute;top:4px;left:14px;
+  font-family:'Playfair Display',serif;font-size:52px;color:var(--pk4);line-height:1}
+.msg-text{font-size:15px;line-height:2;color:var(--mid);font-weight:300;padding-top:16px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--pk2);font-size:13px;margin:18px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(249,168,201,0.3)}
+.share-box{background:var(--white);border-radius:16px;padding:22px;border:1px solid rgba(249,168,201,0.18)}
+.share-lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--light);text-align:center;margin-bottom:14px}
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;
+  border-radius:11px;font-family:'Noto Serif TC',serif;font-size:13px;cursor:pointer;
+  border:none;font-weight:500;transition:opacity .15s}
+.sbtn:hover{opacity:.85}
+.s-line{background:#06C755;color:#fff}
+.s-fb{background:#1877F2;color:#fff}
+.s-ig{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff}
+.s-copy{background:var(--pk4);color:#72243E;border:1.5px solid rgba(249,168,201,0.45)}
+.dl-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#e8a870);
+  color:#fff;border:none;border-radius:11px;font-family:'Noto Serif TC',serif;font-size:14px;
+  font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s}
+.dl-btn:hover{opacity:.88}
+.brand-foot{text-align:center;padding:18px;border-top:1px solid rgba(249,168,201,0.12)}
+.brand-foot span{font-size:11px;color:var(--light);letter-spacing:2px;text-transform:uppercase}
+.brand-foot b{color:var(--red)}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="loader" id="loader">
+  <div class="loader-ico">💌</div>
+  <div class="loader-txt" id="loaderTxt">正在封存你們的回憶...</div>
+</div>
+<input type="file" id="photoFile" accept="image/*" multiple style="display:none" onchange="onPhotos(this)">
+<input type="file" id="videoFile" accept="video/*" style="display:none" onchange="onVideo(this)">
+<input type="file" id="stickerFile" accept="image/*" style="display:none" onchange="onStickerUpload(this)">
+
+<!-- PAGE 1 -->
+<div class="pg on" id="pg0">
+  <header class="hdr">
+    <div><span class="logo">Coca‑Cola</span><span class="logo-sep"></span><span class="logo-sub">時光膠囊</span></div>
+    <div class="dots"><div class="dot on" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div></div>
+  </header>
+  <div class="hero">
+    <div class="hero-ico">💌</div>
+    <div class="eyebrow">NFC × Love Capsule</div>
+    <h1 class="h1">封存你們的<br><em>愛的時光</em></h1>
+    <p class="hsub">一張賀卡，一段永恆回憶。<br>輸入賀卡背面的兌換碼，開始建立屬於你們的時光膠囊。</p>
+  </div>
+  <div style="padding:0 18px 36px;width:100%">
+    <div class="card">
+      <div class="lbl">輸入賀卡兌換碼</div>
+      <input class="code-inp" id="codeInp" type="text" placeholder="LOVE-XXXX" maxlength="9"
+             oninput="fmtCode(this)" onkeydown="if(event.key==='Enter')doRedeem()">
+      <div class="hint">兌換碼印於賀卡背面，格式為 LOVE-XXXX</div>
+      <div class="ferr" id="codeErr"></div>
+      <button class="btn" id="redeemBtn" onclick="doRedeem()">解鎖時光膠囊 💝</button>
+    </div>
+  </div>
+  <div class="brand-foot"><span>A Valentine's Gift by <b>Coca‑Cola</b></span></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="pg" id="pg1">
+  <header class="hdr">
+    <div><span class="logo">Coca‑Cola</span><span class="logo-sep"></span><span class="logo-sub">時光膠囊</span></div>
+    <div class="dots"><div class="dot" id="e0"></div><div class="dot on" id="e1"></div><div class="dot" id="e2"></div></div>
+  </header>
+  <div class="up-wrap">
+    <div class="up-hdr"><h2>建立你們的回憶</h2><p>上傳照片與影片，加上貼紙和邊框，創造專屬時光膠囊</p></div>
+    <div class="sec">
+      <div class="sec-ttl"><div class="sec-n">1</div> 上傳照片（最多 9 張）</div>
+      <div class="up-trig" id="photoTrig" onclick="document.getElementById('photoFile').click()">
+        <div style="font-size:28px">🌸</div>
+        <div style="font-size:13px;color:var(--mid)"><b style="color:var(--pk)">點擊這裡選擇照片</b></div>
+        <div style="font-size:11px;color:var(--light)">上傳後可編輯邊框與貼紙</div>
+      </div>
+      <div class="thumbs" id="photoThumb"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-ttl"><div class="sec-n">2</div> 上傳影片（選填）</div>
+      <div class="up-trig" id="videoTrig" onclick="document.getElementById('videoFile').click()">
+        <div style="font-size:28px">🎞️</div>
+        <div style="font-size:13px;color:var(--mid)"><b style="color:var(--pk)">點擊這裡選擇影片</b></div>
+        <div style="font-size:11px;color:var(--light)">30 秒以內・50MB 以下</div>
+      </div>
+      <div id="vidPrev"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-ttl"><div class="sec-n">3</div> 寫下你的話</div>
+      <textarea class="msg-inp" id="msgInp" placeholder="寫下你對 Ta 說的話，讓每一次打開都有溫度…" maxlength="300"
+                oninput="document.getElementById('cc').textContent=this.value.length"></textarea>
+      <div class="cc"><span id="cc">0</span> / 300</div>
+    </div>
+    <div class="up-err" id="upErr"></div>
+    <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="btn" id="uploadBtn" onclick="doUpload()">封存回憶，建立膠囊 ✨</button>
+    <button class="btn btn-sec" onclick="goPage(0)">← 返回</button>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div class="editor-overlay" id="editor">
+  <div class="ed-hdr">
+    <div class="ed-title">✦ 照片編輯器</div>
+    <button class="ed-close" onclick="closeEditor()">✕</button>
+  </div>
+  <div class="ed-canvas-wrap"><canvas id="edCanvas"></canvas></div>
+  <div class="ed-toolbar">
+    <button class="tb-tab on" onclick="switchPanel('frames')">邊框</button>
+    <button class="tb-tab" onclick="switchPanel('crop')">裁切</button>
+    <button class="tb-tab" onclick="switchPanel('stickers')">貼紙</button>
+    <button class="tb-tab" onclick="switchPanel('adjust')">調整</button>
+  </div>
+  <div class="ed-panel" id="panel-frames"><div class="frames-grid" id="framesGrid"></div></div>
+  <div class="ed-panel" id="panel-crop" style="display:none">
+    <div class="crop-row">
+      <button class="crop-btn on" id="cropFree" onclick="setCropMode('free')">自由</button>
+      <button class="crop-btn" id="crop11" onclick="setCropMode('1:1')">1:1</button>
+      <button class="crop-btn" id="crop43" onclick="setCropMode('4:3')">4:3</button>
+      <button class="crop-btn" id="crop169" onclick="setCropMode('16:9')">16:9</button>
+      <button class="crop-btn" onclick="applyCrop()" style="border-color:var(--pk);color:var(--pk2)">套用</button>
+    </div>
+    <div class="crop-hint">拖曳角落調整裁切範圍，點「套用」確認</div>
+  </div>
+  <div class="ed-panel" id="panel-stickers" style="display:none">
+    <div class="stk-tabs" id="stkTabs"></div>
+    <div class="stk-grid" id="stkGrid"></div>
+    <div class="stk-controls" id="stkControls" style="display:none">
+      <button class="stk-ctrl-btn" onclick="rotateSticker(-15)">↺</button>
+      <button class="stk-ctrl-btn" onclick="rotateSticker(15)">↻</button>
+      <button class="stk-ctrl-btn" onclick="scaleSticker(1.15)">大</button>
+      <button class="stk-ctrl-btn" onclick="scaleSticker(0.87)">小</button>
+      <button class="stk-ctrl-btn del" onclick="deleteSticker()">刪除</button>
+    </div>
+  </div>
+  <div class="ed-panel" id="panel-adjust" style="display:none">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:6px">亮度</div>
+        <input type="range" id="adjBright" min="-100" max="100" value="0" step="1" style="width:100%;accent-color:var(--pk)" oninput="applyAdjust()"></div>
+      <div><div style="font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:6px">對比</div>
+        <input type="range" id="adjContrast" min="-100" max="100" value="0" step="1" style="width:100%;accent-color:var(--pk)" oninput="applyAdjust()"></div>
+      <div><div style="font-size:11px;color:rgba(255,168,201,0.6);margin-bottom:6px">飽和度</div>
+        <input type="range" id="adjSat" min="-100" max="100" value="0" step="1" style="width:100%;accent-color:var(--pk2)" oninput="applyAdjust()"></div>
+      <button class="crop-btn" onclick="resetAdjust()" style="width:fit-content">重設</button>
+    </div>
+  </div>
+  <div class="ed-actions">
+    <button class="ed-act-btn ed-act-cancel" onclick="closeEditor()">取消</button>
+    <button class="ed-act-btn ed-act-save" onclick="saveEdit()">儲存編輯 ✓</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="pg" id="pg2">
+  <header class="hdr">
+    <div><span class="logo">Coca‑Cola</span><span class="logo-sep"></span><span class="logo-sub">時光膠囊</span></div>
+    <div class="dots"><div class="dot" id="f0"></div><div class="dot" id="f1"></div><div class="dot on" id="f2"></div></div>
+  </header>
+  <div class="view-wrap">
+    <div class="v-date" id="vDate"></div>
+    <h2 class="v-title">我們的<em>愛的時光膠囊</em></h2>
+    <div class="carousel" id="vCarousel"><div class="carousel-empty">🌸</div></div>
+    <div class="cdots" id="vCdots"></div>
+    <div id="vVid"></div>
+    <div class="msg-card" id="vMsg" style="display:none"><div class="msg-text" id="vMsgTxt"></div></div>
+    <div class="divider">♡</div>
+    <div class="share-box">
+      <div class="share-lbl">分享這段回憶</div>
+      <div class="share-grid">
+        <button class="sbtn s-line" onclick="doShare('line')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>LINE
+        </button>
+        <button class="sbtn s-fb" onclick="doShare('fb')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook
+        </button>
+        <button class="sbtn s-ig" onclick="doShare('ig')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>Instagram
+        </button>
+        <button class="sbtn s-copy" onclick="doShare('copy')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>複製連結
+        </button>
+      </div>
+      <button class="dl-btn" onclick="doShare('download')">✦ 下載分享卡圖（IG Story 格式）</button>
+    </div>
+    <div class="brand-foot" style="margin-top:24px"><span>Created with love · <b>Coca‑Cola</b> Valentine's 2025</span></div>
+  </div>
+</div>
+
+<script>
+// ── Supabase init ──
+const SUPABASE_URL = 'https://obaubehuxwtwjltgrqfw.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iYXViZWh1eHd0d2psdGdycWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNDEwMDYsImV4cCI6MjA5NDkxNzAwNn0.yMPKCPrAjQBm8JPoGshRbSOPybSUfnEilWYOfvIHG-c'
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+
+// ── State ──
+const S = { photos: [], video: null, msg: '', card: null, capsule: null, editingIdx: -1 }
+let cidx = 0
+
+// ── Nav ──
+function goPage(n) {
+  document.querySelectorAll('.pg').forEach((p,i) => p.classList.toggle('on', i===n))
+  ;['d','e','f'].forEach(pre => {
+    for(let i=0;i<3;i++){const el=document.getElementById(pre+i);if(el)el.classList.toggle('on',i===n)}
+  })
+  window.scrollTo(0,0)
+  if(n===2) buildView()
+}
+
+function fmtCode(el) {
+  let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'')
+  if(v.length>4) v='LOVE-'+v.slice(4)
+  else if(v.startsWith('LOVE')) v='LOVE-'
+  el.value=v
+}
+
+// ── Redeem: 從 Supabase 驗證兌換碼 ──
+async function doRedeem() {
+  const code = document.getElementById('codeInp').value.trim()
+  const errEl = document.getElementById('codeErr')
+  if(!code.match(/^LOVE-[A-Z0-9]{4}$/)) {
+    errEl.textContent='請輸入正確格式，例如：LOVE-ABCD'
+    errEl.style.display='block'; return
+  }
+  errEl.style.display='none'
+  const btn = document.getElementById('redeemBtn')
+  btn.disabled=true; btn.textContent='驗證中...'
+
+  try {
+    // 查詢卡片
+    const { data: card, error } = await sb.from('cards')
+      .select('*').eq('redemption_code', code).single()
+
+    if(error || !card) {
+      errEl.textContent='找不到此兌換碼，請確認後再試'
+      errEl.style.display='block'
+      btn.disabled=false; btn.textContent='解鎖時光膠囊 💝'
+      return
+    }
+    if(card.status==='disabled') {
+      errEl.textContent='此賀卡已停用，請聯繫客服'
+      errEl.style.display='block'
+      btn.disabled=false; btn.textContent='解鎖時光膠囊 💝'
+      return
+    }
+
+    S.card = card
+
+    if(card.status==='active') {
+      // 已有內容，直接載入展示
+      const { data: cap } = await sb.from('capsules')
+        .select('*').eq('card_id', card.id).single()
+      S.capsule = cap
+      btn.disabled=false; btn.textContent='解鎖時光膠囊 💝'
+      goPage(2)
+    } else {
+      // 未使用，進入上傳
+      btn.disabled=false; btn.textContent='解鎖時光膠囊 💝'
+      goPage(1)
+    }
+  } catch(e) {
+    errEl.textContent='連線失敗，請檢查網路後再試'
+    errEl.style.display='block'
+    btn.disabled=false; btn.textContent='解鎖時光膠囊 💝'
+  }
+}
+
+// ── Photo / Video handlers ──
+function onPhotos(inp) {
+  const files = Array.from(inp.files).slice(0, 9)
+  files.forEach(f => S.photos.push({file:f, edited:null}))
+  if(S.photos.length) document.getElementById('photoTrig').classList.add('hidden')
+  renderThumbs()
+}
+function renderThumbs() {
+  const wrap = document.getElementById('photoThumb'); wrap.innerHTML=''
+  S.photos.forEach((p,i) => {
+    const d=document.createElement('div'); d.className='thumb'
+    const img=document.createElement('img')
+    img.src=p.edited||URL.createObjectURL(p.file)
+    d.appendChild(img)
+    if(p.edited){const b=document.createElement('div');b.className='thumb-edited';b.textContent='已編輯';d.appendChild(b)}
+    const ov=document.createElement('div');ov.className='thumb-edit';ov.textContent='✎';d.appendChild(ov)
+    d.onclick=()=>openEditor(i); wrap.appendChild(d)
+  })
+}
+function onVideo(inp) {
+  const f=inp.files[0]; if(!f) return
+  if(f.size>50*1024*1024){toast('影片不能超過 50MB');return}
+  S.video=f
+  document.getElementById('videoTrig').classList.add('hidden')
+  const w=document.getElementById('vidPrev')
+  const vid=document.createElement('video')
+  vid.src=URL.createObjectURL(f);vid.controls=true;vid.playsInline=true
+  vid.style.cssText='width:100%;border-radius:12px;margin-top:8px;display:block'
+  w.innerHTML='';w.appendChild(vid)
+}
+
+// ── Upload to Supabase ──
+async function doUpload() {
+  S.msg = document.getElementById('msgInp').value
+  const errEl = document.getElementById('upErr')
+  if(!S.photos.length && !S.video) {
+    errEl.textContent='請至少上傳一張照片或一段影片'
+    errEl.style.display='block'; return
+  }
+  errEl.style.display='none'
+
+  const btn = document.getElementById('uploadBtn')
+  btn.disabled=true; btn.textContent='上傳中...'
+  const prog = document.getElementById('progressBar')
+  const fill = document.getElementById('progressFill')
+  prog.classList.add('on'); fill.style.width='5%'
+  document.getElementById('loader').classList.add('on')
+
+  try {
+    const cardId = S.card.id
+    const ownerToken = crypto.randomUUID()
+    localStorage.setItem('capsule_owner_'+S.card.card_uid, ownerToken)
+
+    // 上傳照片
+    const photoUrls = []
+    for(let i=0;i<S.photos.length;i++) {
+      const p = S.photos[i]
+      const ext = p.file.name.split('.').pop() || 'jpg'
+      const path = `${S.card.card_uid}/photos/${i}.${ext}`
+      let blob
+      if(p.edited) {
+        const res = await fetch(p.edited)
+        blob = await res.blob()
+      } else blob = p.file
+
+      const { data, error } = await sb.storage.from('capsule-media').upload(path, blob, {upsert:true})
+      if(error) throw error
+      const { data:{publicUrl} } = sb.storage.from('capsule-media').getPublicUrl(path)
+      photoUrls.push(publicUrl)
+      fill.style.width = (10 + (i+1)/S.photos.length*50) + '%'
+    }
+
+    // 上傳影片
+    let videoUrl = null
+    if(S.video) {
+      document.getElementById('loaderTxt').textContent='上傳影片中...'
+      fill.style.width='65%'
+      const ext = S.video.name.split('.').pop() || 'mp4'
+      const path = `${S.card.card_uid}/video/video.${ext}`
+      const { error } = await sb.storage.from('capsule-media').upload(path, S.video, {upsert:true})
+      if(error) throw error
+      const { data:{publicUrl} } = sb.storage.from('capsule-media').getPublicUrl(path)
+      videoUrl = publicUrl
+    }
+
+    fill.style.width='80%'
+    document.getElementById('loaderTxt').textContent='儲存資料中...'
+
+    // 寫入 capsule
+    const { error: capErr } = await sb.from('capsules').insert({
+      card_id: cardId,
+      owner_token: ownerToken,
+      photo_urls: photoUrls,
+      video_url: videoUrl,
+      message: S.msg
+    })
+    if(capErr) throw capErr
+
+    // 更新 card 狀態
+    await sb.from('cards').update({status:'active'}).eq('id', cardId)
+    S.card.status = 'active'
+
+    // 重新載入 capsule
+    const { data: cap } = await sb.from('capsules').select('*').eq('card_id',cardId).single()
+    S.capsule = cap
+
+    fill.style.width='100%'
+    setTimeout(()=>{
+      document.getElementById('loader').classList.remove('on')
+      prog.classList.remove('on'); fill.style.width='0%'
+      btn.disabled=false; btn.textContent='封存回憶，建立膠囊 ✨'
+      document.getElementById('loaderTxt').textContent='正在封存你們的回憶...'
+      goPage(2)
+    }, 600)
+
+  } catch(e) {
+    document.getElementById('loader').classList.remove('on')
+    prog.classList.remove('on')
+    btn.disabled=false; btn.textContent='封存回憶，建立膠囊 ✨'
+    errEl.textContent='上傳失敗：'+e.message
+    errEl.style.display='block'
+    toast('上傳失敗，請再試一次')
+  }
+}
+
+// ── Build view: 從 Supabase capsule 資料建立展示頁 ──
+function buildView() {
+  cidx=0
+  const cap = S.capsule
+  const now = new Date()
+  const dateStr = cap?.created_at
+    ? new Date(cap.created_at).toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,' 年 ').replace(/\//,' 月 ')+'日・封存'
+    : `${now.getFullYear()} 年 ${String(now.getMonth()+1).padStart(2,'0')} 月 ${String(now.getDate()).padStart(2,'0')} 日・封存`
+  document.getElementById('vDate').textContent = dateStr
+
+  const car = document.getElementById('vCarousel')
+  const dots = document.getElementById('vCdots')
+  car.innerHTML=''; dots.innerHTML=''
+
+  const photos = cap?.photo_urls?.length ? cap.photo_urls
+    : S.photos.map(p => p.edited || URL.createObjectURL(p.file))
+
+  if(photos.length) {
+    photos.forEach((url,i) => {
+      const img=document.createElement('img'); img.src=url
+      if(i===0) img.classList.add('on'); car.appendChild(img)
+    })
+    if(photos.length>1) {
+      photos.forEach((_,i)=>{
+        const d=document.createElement('div'); d.className='cdot'+(i===0?' on':'')
+        d.onclick=()=>jumpCarousel(i); dots.appendChild(d)
+      })
+      setInterval(()=>jumpCarousel((cidx+1)%photos.length), 3500)
+    }
+  } else car.innerHTML='<div class="carousel-empty">🌸</div>'
+
+  const vv=document.getElementById('vVid'); vv.innerHTML=''
+  const videoUrl = cap?.video_url || (S.video ? URL.createObjectURL(S.video) : null)
+  if(videoUrl) {
+    const vid=document.createElement('video')
+    vid.src=videoUrl; vid.controls=true; vid.playsInline=true
+    vid.style.cssText='width:100%;border-radius:12px;margin-bottom:12px;display:block'
+    const w=document.createElement('div'); w.className='vid-wrap'; w.appendChild(vid); vv.appendChild(w)
+  }
+
+  const msg = cap?.message || S.msg
+  if(msg) {
+    document.getElementById('vMsgTxt').textContent=msg
+    document.getElementById('vMsg').style.display='block'
+  } else document.getElementById('vMsg').style.display='none'
+
+  // 分享連結使用當前 URL + card_uid
+  const shareUrl = S.card
+    ? `${window.location.origin}${window.location.pathname}?uid=${S.card.card_uid}`
+    : window.location.href
+  window._shareUrl = shareUrl
+}
+
+function jumpCarousel(i) {
+  const imgs=document.querySelectorAll('#vCarousel img'), ds=document.querySelectorAll('.cdot')
+  imgs[cidx]?.classList.remove('on'); ds[cidx]?.classList.remove('on')
+  cidx=i; imgs[cidx]?.classList.add('on'); ds[cidx]?.classList.add('on')
+}
+
+// ── Auto-load from URL param ──
+async function autoLoad() {
+  const uid = new URLSearchParams(window.location.search).get('uid')
+  if(!uid) return
+  try {
+    const { data: card } = await sb.from('cards').select('*').eq('card_uid', uid).single()
+    if(!card) return
+    S.card = card
+    if(card.status==='active') {
+      const { data: cap } = await sb.from('capsules').select('*').eq('card_id',card.id).single()
+      S.capsule = cap
+      // 填入兌換碼輸入框讓 UX 一致
+      goPage(2)
+    } else {
+      document.getElementById('codeInp').value = card.redemption_code
+    }
+  } catch(e) {}
+}
+autoLoad()
+
+// ── Share ──
+function doShare(t) {
+  const url = window._shareUrl || window.location.href
+  if(t==='line') window.open('https://line.me/R/share?text='+encodeURIComponent('💌 看看我們的時光膠囊 '+url))
+  else if(t==='fb') window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url))
+  else if(t==='ig') { navigator.clipboard?.writeText(url).catch(()=>{}); toast('連結已複製！請開啟 Instagram 貼上 🌸') }
+  else if(t==='copy') navigator.clipboard?.writeText(url).then(()=>toast('連結已複製！')).catch(()=>toast(url))
+  else if(t==='download') genCard()
+}
+
+function genCard() {
+  const cap=S.capsule
+  const c=document.createElement('canvas'); c.width=1080; c.height=1920
+  const ctx=c.getContext('2d')
+  const g=ctx.createLinearGradient(0,0,0,1920); g.addColorStop(0,'#2D0015'); g.addColorStop(1,'#1a0010')
+  ctx.fillStyle=g; ctx.fillRect(0,0,1080,1920)
+  ctx.globalAlpha=.1; ctx.fillStyle='#F9A8C9'; ctx.beginPath(); ctx.arc(900,200,280,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1
+  ctx.fillStyle='#F40009'; ctx.font='bold 56px serif'; ctx.textAlign='center'; ctx.fillText('Coca‑Cola',540,120)
+  ctx.strokeStyle='rgba(249,168,201,0.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(200,155); ctx.lineTo(880,155); ctx.stroke()
+  ctx.font='110px serif'; ctx.fillText('💌',540,330)
+  ctx.fillStyle='#fff'; ctx.font='bold 68px serif'; ctx.fillText('愛的時光膠囊',540,450)
+  const finish=()=>{
+    const msg=cap?.message||S.msg
+    if(msg){ctx.fillStyle='rgba(249,168,201,.85)';ctx.font='36px serif';ctx.fillText(msg.slice(0,24),540,540)}
+    ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='32px serif';ctx.fillText("♡  Valentine's 2025  ♡",540,1820)
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='love-capsule-share.jpg';a.click();toast('分享卡圖已下載 🌸')},'image/jpeg',.92)
+  }
+  const photoUrl = cap?.photo_urls?.[0]
+  if(photoUrl) {
+    const img=new Image(); img.crossOrigin='anonymous'
+    img.onload=()=>{ctx.drawImage(img,80,600,920,920);finish()}
+    img.onerror=finish
+    img.src=photoUrl
+  } else if(S.photos.length) {
+    const img=new Image(); img.onload=()=>{ctx.drawImage(img,80,600,920,920);finish()}
+    img.src=S.photos[0].edited||URL.createObjectURL(S.photos[0].file)
+  } else finish()
+}
+
+function toast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on')
+  setTimeout(()=>t.classList.remove('on'),2800)
+}
+
+// ═══════════════ EDITOR (完整版) ═══════════════
+const ED={canvas:null,ctx:null,origImg:null,stickers:[],selSticker:-1,frame:'none',
+  cropMode:'free',cropRect:null,isDragging:false,dragTarget:null,dragStart:{x:0,y:0},
+  adjust:{bright:0,contrast:0,sat:0},scale:1,_stkCat:'情人節'}
+const FRAMES=[{id:'none',icon:'🚫',label:'無'},{id:'heart',icon:'💗',label:'愛心框'},
+  {id:'rose',icon:'🌹',label:'玫瑰邊'},{id:'simple',icon:'◻️',label:'簡約'},
+  {id:'cherry',icon:'🌸',label:'櫻花'},{id:'gold',icon:'✨',label:'金框'}]
+const STICKER_PACKS={'情人節':['❤️','💕','💗','💝','💖','💘','💌','💟','🌹','🌺','🌸','🌷','💐','🫶','😍','🥰','😘','💑','👫','🫂'],
+  '文字':['LOVE','♡','xoxo','永遠','一起','我愛你','♥︎','ily'],
+  '裝飾':['✨','🎊','🎉','⭐','🌟','💫','🎀','🎁','🦋','🕊️','🌈','☁️','🌙','⚡','🔮'],
+  '食物':['🍓','🍒','🍷','🍰','🎂','🧁','🍬','🍭','🍫','🫐']}
+let customStickers=[]
+
+function initFramesGrid(){
+  const g=document.getElementById('framesGrid');g.innerHTML=''
+  FRAMES.forEach(f=>{
+    const b=document.createElement('button');b.className='frame-btn'+(ED.frame===f.id?' on':'')
+    b.innerHTML=`<span style="font-size:26px">${f.icon}</span><span>${f.label}</span>`
+    b.onclick=()=>{ED.frame=f.id;initFramesGrid();renderEditor()};g.appendChild(b)
+  })
+}
+function initStickerPanel(){
+  const tabs=document.getElementById('stkTabs');tabs.innerHTML=''
+  const grid=document.getElementById('stkGrid');grid.innerHTML=''
+  const cats=[...Object.keys(STICKER_PACKS),'自訂']
+  cats.forEach(cat=>{
+    const b=document.createElement('button');b.className='stk-tab'+(cat===ED._stkCat?' on':'')
+    b.textContent=cat;b.onclick=()=>{ED._stkCat=cat;initStickerPanel()};tabs.appendChild(b)
+  })
+  if(ED._stkCat==='自訂'){
+    const u=document.createElement('button');u.className='stk-upload-btn';u.textContent='+'
+    u.onclick=()=>document.getElementById('stickerFile').click();grid.appendChild(u)
+    customStickers.forEach(src=>{
+      const d=document.createElement('div');d.className='stk-item'
+      const img=document.createElement('img');img.src=src;img.style.cssText='width:36px;height:36px;object-fit:contain'
+      d.appendChild(img);d.onclick=()=>addSticker(null,src);grid.appendChild(d)
+    })
+  } else {
+    STICKER_PACKS[ED._stkCat].forEach(s=>{
+      const d=document.createElement('div');d.className='stk-item';d.textContent=s
+      d.onclick=()=>addSticker(s);grid.appendChild(d)
+    })
+  }
+}
+function onStickerUpload(inp){
+  const f=inp.files[0];if(!f)return
+  const r=new FileReader();r.onload=e=>{customStickers.push(e.target.result);ED._stkCat='自訂';initStickerPanel()}
+  r.readAsDataURL(f)
+}
+function openEditor(idx){
+  S.editingIdx=idx; const p=S.photos[idx]
+  ED.stickers=[];ED.selSticker=-1;ED.frame='none';ED.cropRect=null
+  ED.adjust={bright:0,contrast:0,sat:0}
+  document.getElementById('adjBright').value=0; document.getElementById('adjContrast').value=0; document.getElementById('adjSat').value=0
+  document.getElementById('editor').classList.add('on'); switchPanel('frames')
+  const img=new Image(); img.onload=()=>{
+    ED.origImg=img; const wrap=document.querySelector('.ed-canvas-wrap')
+    const maxW=wrap.clientWidth-32, maxH=wrap.clientHeight-32
+    ED.scale=Math.min(maxW/img.width,maxH/img.height,1)
+    const cw=Math.round(img.width*ED.scale), ch=Math.round(img.height*ED.scale)
+    const canvas=document.getElementById('edCanvas'); canvas.width=cw; canvas.height=ch
+    ED.canvas=canvas; ED.ctx=canvas.getContext('2d'); ED.cropRect={x:0,y:0,w:cw,h:ch}
+    initFramesGrid(); initStickerPanel(); renderEditor(); bindCanvasEvents()
+  }
+  img.src=p.edited||URL.createObjectURL(p.file)
+}
+function closeEditor(){document.getElementById('editor').classList.remove('on')}
+function switchPanel(name){
+  ;['frames','crop','stickers','adjust'].forEach(n=>{document.getElementById('panel-'+n).style.display=n===name?'block':'none'})
+  document.querySelectorAll('.tb-tab').forEach((t,i)=>{const ns=['frames','crop','stickers','adjust'];t.classList.toggle('on',ns[i]===name)})
+  if(name==='stickers')initStickerPanel()
+}
+function renderEditor(){
+  const c=ED.canvas,ctx=ED.ctx; if(!c||!ED.origImg)return
+  ctx.clearRect(0,0,c.width,c.height)
+  ctx.save(); const b=1+ED.adjust.bright/100; ctx.filter=`brightness(${b}) contrast(${1+ED.adjust.contrast/100}) saturate(${1+ED.adjust.sat/100})`
+  ctx.drawImage(ED.origImg,0,0,c.width,c.height); ctx.filter='none'; ctx.restore()
+  drawFrame(ctx,c.width,c.height,ED.frame)
+  ED.stickers.forEach((s,i)=>{
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot*Math.PI/180)
+    const sel=i===ED.selSticker
+    if(s.img){const sz=60*s.scale;ctx.drawImage(s.img,-sz/2,-sz/2,sz,sz);if(sel){ctx.strokeStyle='rgba(249,168,201,0.9)';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(-sz/2-4,-sz/2-4,sz+8,sz+8);ctx.setLineDash([])}}
+    else{const isText=/[a-zA-Z♡♥︎]/.test(s.emoji)&&s.emoji.length>2;const fs=isText?Math.round(22*s.scale):Math.round(40*s.scale);ctx.font=(isText?`bold ${fs}px 'Noto Serif TC',serif`:`${fs}px serif`);ctx.textAlign='center';ctx.textBaseline='middle';if(isText){ctx.strokeStyle='rgba(231,84,128,0.8)';ctx.lineWidth=2;ctx.strokeText(s.emoji,0,0);ctx.fillStyle='#fff';ctx.fillText(s.emoji,0,0)}else ctx.fillText(s.emoji,0,0);if(sel){const r=Math.round(22*s.scale)+6;ctx.strokeStyle='rgba(249,168,201,0.9)';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(-r,-r,r*2,r*2);ctx.setLineDash([])}}
+    ctx.restore()
+  })
+  if(document.getElementById('panel-crop').style.display!=='none'&&ED.cropRect) drawCropOverlay(ctx,c.width,c.height,ED.cropRect)
+}
+function drawFrame(ctx,w,h,type){
+  if(type==='none')return; ctx.save()
+  if(type==='simple'){ctx.strokeStyle='rgba(231,84,128,0.8)';ctx.lineWidth=8;ctx.strokeRect(4,4,w-8,h-8);ctx.strokeStyle='rgba(249,168,201,0.5)';ctx.lineWidth=2;ctx.strokeRect(11,11,w-22,h-22)}
+  else if(type==='gold'){ctx.strokeStyle='rgba(201,149,106,0.9)';ctx.lineWidth=10;ctx.strokeRect(4,4,w-8,h-8);[[10,10],[w-10,10],[10,h-10],[w-10,h-10]].forEach(([cx,cy])=>{ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);ctx.fillStyle='rgba(201,149,106,0.9)';ctx.fill()})}
+  else{const emojis={heart:['💗','💖','💕','💝'],rose:['🌹','🌸','🌺','🌷'],cherry:['🌸','✿','🌸','✿']}[type]||['💗','💗','💗','💗']
+    const step=w/4;for(let i=0;i<4;i++){ctx.font='24px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emojis[i%4],step*i+step/2,16);ctx.fillText(emojis[(i+2)%4],step*i+step/2,h-16)}
+    const stepH=h/4;for(let i=0;i<4;i++){ctx.fillText(emojis[(i+1)%4],14,stepH*i+stepH/2);ctx.fillText(emojis[(i+3)%4],w-14,stepH*i+stepH/2)}}
+  ctx.restore()
+}
+function drawCropOverlay(ctx,w,h,r){
+  ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'
+  ctx.fillRect(0,0,w,r.y); ctx.fillRect(0,r.y+r.h,w,h-r.y-r.h); ctx.fillRect(0,r.y,r.x,r.h); ctx.fillRect(r.x+r.w,r.y,w-r.x-r.w,r.h)
+  ctx.strokeStyle='rgba(249,168,201,0.9)';ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h)
+  const hs=10;[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(([hx,hy])=>{ctx.fillStyle='rgba(249,168,201,1)';ctx.fillRect(hx-hs/2,hy-hs/2,hs,hs)})
+  ctx.restore()
+}
+function setCropMode(m){
+  ED.cropMode=m; document.querySelectorAll('.crop-btn').forEach(b=>b.classList.remove('on'))
+  const map={free:'cropFree','1:1':'crop11','4:3':'crop43','16:9':'crop169'}
+  document.getElementById(map[m])?.classList.add('on')
+  const c=ED.canvas,r=ED.cropRect
+  if(m!=='free'&&r){const[rw,rh]={'1:1':[1,1],'4:3':[4,3],'16:9':[16,9]}[m];const sz=Math.min(r.w,r.h*(rw/rh),c.width,c.height*(rw/rh));ED.cropRect={x:Math.round((c.width-sz)/2),y:Math.round((c.height-sz*(rh/rw))/2),w:Math.round(sz),h:Math.round(sz*(rh/rw))}}
+  renderEditor()
+}
+function applyCrop(){
+  const c=ED.canvas,r=ED.cropRect; if(!r)return
+  const tmp=document.createElement('canvas');tmp.width=r.w;tmp.height=r.h
+  tmp.getContext('2d').drawImage(c,r.x,r.y,r.w,r.h,0,0,r.w,r.h)
+  const img=new Image();img.onload=()=>{ED.origImg=img;c.width=r.w;c.height=r.h;ED.cropRect={x:0,y:0,w:r.w,h:r.h};renderEditor()};img.src=tmp.toDataURL()
+  toast('裁切已套用')
+}
+function addSticker(emoji,src){
+  const c=ED.canvas; const s={emoji,img:null,x:Math.round(c.width/2),y:Math.round(c.height/2),scale:1,rot:0}
+  if(src){const img=new Image();img.onload=()=>{s.img=img;renderEditor()};img.src=src}
+  ED.stickers.push(s); ED.selSticker=ED.stickers.length-1
+  document.getElementById('stkControls').style.display='flex'; renderEditor()
+}
+function rotateSticker(d){if(ED.selSticker<0)return;ED.stickers[ED.selSticker].rot+=d;renderEditor()}
+function scaleSticker(f){if(ED.selSticker<0)return;ED.stickers[ED.selSticker].scale=Math.max(0.2,Math.min(4,ED.stickers[ED.selSticker].scale*f));renderEditor()}
+function deleteSticker(){if(ED.selSticker<0)return;ED.stickers.splice(ED.selSticker,1);ED.selSticker=-1;document.getElementById('stkControls').style.display='none';renderEditor()}
+function applyAdjust(){ED.adjust.bright=parseInt(document.getElementById('adjBright').value);ED.adjust.contrast=parseInt(document.getElementById('adjContrast').value);ED.adjust.sat=parseInt(document.getElementById('adjSat').value);renderEditor()}
+function resetAdjust(){ED.adjust={bright:0,contrast:0,sat:0};document.getElementById('adjBright').value=0;document.getElementById('adjContrast').value=0;document.getElementById('adjSat').value=0;renderEditor()}
+function bindCanvasEvents(){
+  const c=ED.canvas
+  c.removeEventListener('mousedown',onMD);c.removeEventListener('mousemove',onMM);c.removeEventListener('mouseup',onMU)
+  c.removeEventListener('touchstart',onTS);c.removeEventListener('touchmove',onTM);c.removeEventListener('touchend',onTU)
+  c.addEventListener('mousedown',onMD);c.addEventListener('mousemove',onMM);c.addEventListener('mouseup',onMU)
+  c.addEventListener('touchstart',onTS,{passive:false});c.addEventListener('touchmove',onTM,{passive:false});c.addEventListener('touchend',onTU)
+}
+function getPos(e){const r=ED.canvas.getBoundingClientRect();const cl=e.touches?e.touches[0]:e;return{x:cl.clientX-r.left,y:cl.clientY-r.top}}
+function onMD(e){startDrag(getPos(e))} function onMM(e){if(ED.isDragging)moveDrag(getPos(e))} function onMU(){endDrag()}
+function onTS(e){e.preventDefault();startDrag(getPos(e))} function onTM(e){e.preventDefault();if(ED.isDragging)moveDrag(getPos(e))} function onTU(){endDrag()}
+function startDrag(p){
+  ED.isDragging=true; ED.dragStart={...p}
+  for(let i=ED.stickers.length-1;i>=0;i--){const s=ED.stickers[i],r=s.img?30*s.scale:24*s.scale;if(Math.abs(p.x-s.x)<r&&Math.abs(p.y-s.y)<r){ED.selSticker=i;ED.dragTarget='sticker';document.getElementById('stkControls').style.display='flex';renderEditor();return}}
+  if(document.getElementById('panel-crop').style.display!=='none'&&ED.cropRect){
+    const r=ED.cropRect,hs=14;const corners=[{id:'cropTL',x:r.x,y:r.y},{id:'cropTR',x:r.x+r.w,y:r.y},{id:'cropBL',x:r.x,y:r.y+r.h},{id:'cropBR',x:r.x+r.w,y:r.y+r.h}]
+    for(const co of corners){if(Math.abs(p.x-co.x)<hs&&Math.abs(p.y-co.y)<hs){ED.dragTarget=co.id;return}}
+    if(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h){ED.dragTarget='cropBody';return}
+  }
+  ED.selSticker=-1; document.getElementById('stkControls').style.display='none'; renderEditor()
+}
+function moveDrag(p){
+  const dx=p.x-ED.dragStart.x,dy=p.y-ED.dragStart.y; ED.dragStart={...p}
+  if(ED.dragTarget==='sticker'&&ED.selSticker>=0){ED.stickers[ED.selSticker].x+=dx;ED.stickers[ED.selSticker].y+=dy}
+  else if(ED.dragTarget&&ED.dragTarget.startsWith('crop')&&ED.cropRect){
+    const r=ED.cropRect,c=ED.canvas,minSz=30
+    if(ED.dragTarget==='cropBody'){r.x=Math.max(0,Math.min(c.width-r.w,r.x+dx));r.y=Math.max(0,Math.min(c.height-r.h,r.y+dy))}
+    else if(ED.dragTarget==='cropTL'){const nx=Math.max(0,Math.min(r.x+r.w-minSz,r.x+dx));const ny=Math.max(0,Math.min(r.y+r.h-minSz,r.y+dy));r.w=r.w-(nx-r.x);r.h=r.h-(ny-r.y);r.x=nx;r.y=ny}
+    else if(ED.dragTarget==='cropTR'){const ny=Math.max(0,Math.min(r.y+r.h-minSz,r.y+dy));r.w=Math.max(minSz,Math.min(c.width-r.x,r.w+dx));r.h=r.h-(ny-r.y);r.y=ny}
+    else if(ED.dragTarget==='cropBL'){const nx=Math.max(0,Math.min(r.x+r.w-minSz,r.x+dx));r.w=r.w-(nx-r.x);r.x=nx;r.h=Math.max(minSz,Math.min(c.height-r.y,r.h+dy))}
+    else if(ED.dragTarget==='cropBR'){r.w=Math.max(minSz,Math.min(c.width-r.x,r.w+dx));r.h=Math.max(minSz,Math.min(c.height-r.y,r.h+dy))}
+  }
+  renderEditor()
+}
+function endDrag(){ED.isDragging=false;ED.dragTarget=null}
+function saveEdit(){
+  const c=ED.canvas; const out=document.createElement('canvas');out.width=c.width;out.height=c.height
+  out.getContext('2d').drawImage(c,0,0)
+  S.photos[S.editingIdx].edited=out.toDataURL('image/jpeg',0.92)
+  closeEditor(); renderThumbs(); toast('照片已儲存 ✓')
+}
+</script>
+</body>
+</html>
